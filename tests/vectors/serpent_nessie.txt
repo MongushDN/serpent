@@ -1,7 +1,3 @@
-# Serpent single-block test vectors: key, plaintext, ciphertext (hex).
-# 1,043 vectors for 128-, 192- and 256-bit keys, from the NESSIE project's
-# Serpent test vectors as collected in Botan's src/tests/data/block/serpent.vec
-# (https://github.com/randombit/botan, commit afcbf325).
 000000000000000000000000000000000000000000000000 d29d576fceaba3a7ed9899f2927bd78e 130e353e1037c22405e8faefb2c3c3e9
 000000000000000000000000000000000000000000000000 ac335553d40961a3387bd2d2bfa6edb3 167d74c63ceb050b4f14b1ce23da39bd
 000000000000000000000000000000000000000000000000 e39ac2845bbbe8edd743205ed7df1db6 167d74c6c314faf44f14b1cedc25c642
