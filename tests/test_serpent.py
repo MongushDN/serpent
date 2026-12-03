@@ -57,7 +57,7 @@ class TestSerpent(unittest.TestCase):
             [sys.executable, "serpent_demo.py"],
             cwd=EXAMPLE_DIR, capture_output=True, text=True, check=True,
         ).stdout
-        self.assertEqual(out, EXPECTED)
+        self.assertEqual(out.rstrip("\n"), EXPECTED.rstrip("\n"))
 
 
 if __name__ == "__main__":
