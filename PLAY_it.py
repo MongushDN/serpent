@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import pathlib
 import subprocess
 import sys
@@ -39,7 +37,7 @@ except Exception as e:
     RESULTS.append(("импорт", False))
     sys.exit(1)
 
-section("2. Ручной тест: NESSIE 128-бит")
+section("2. NESSIE 128-бит (encrypt + decrypt)")
 key      = bytes.fromhex("80000000000000000000000000000000")
 pt       = bytes(16)
 expected = bytes.fromhex("264e5481eff42a4606abda06c0bfda3d")
@@ -53,17 +51,33 @@ ok_enc = c == expected
 ok_dec = back == pt
 print(f"  encrypt: {'OK' if ok_enc else 'FAIL'}")
 print(f"  decrypt: {'OK' if ok_dec else 'FAIL'}")
-RESULTS.append(("ручной вектор encrypt", ok_enc))
-RESULTS.append(("ручной вектор decrypt", ok_dec))
+RESULTS.append(("NESSIE encrypt", ok_enc))
+RESULTS.append(("NESSIE decrypt", ok_dec))
 
-section("3. serpent_demo.py")
-run([PY, "serpent_demo.py"], "demo")
+section("3. Круговой тест: encrypt -> decrypt == original")
+key   = bytes(range(32))
+plain = b"Serpent: 128-bit"
+cipher = Serpent(key)
+enc  = cipher.encrypt(plain)
+back = cipher.decrypt(enc)
+print(f"  key        = {key.hex()}")
+print(f"  plaintext  = {plain.hex()}")
+print(f"  ciphertext = {enc.hex()}")
+ok = back == plain
+print(f"  roundtrip: {'OK' if ok else 'FAIL'}")
+RESULTS.append(("roundtrip", ok))
 
-section("4. tests/ через unittest")
+section("4. AES submission vector (256-бит ключ = 0)")
+out = Serpent(bytes(32)).encrypt(bytes(16))[::-1]
+expected = bytes.fromhex("8910494504181950f98dd998a82b6749")
+ok = out == expected
+print(f"  ciphertext = {out.hex()}")
+print(f"  expected   = {expected.hex()}")
+print(f"  match:     {'OK' if ok else 'FAIL'}")
+RESULTS.append(("AES submission vector", ok))
+
+section("5. tests/ через unittest")
 run([PY, "-m", "unittest", "discover", "-s", "tests", "-v"], "unittest")
-
-section("5. Бенчмарк (1 MiB, медиана 5 прогонов)")
-run([PY, "bench/serpent_speed.py", "1"], "bench")
 
 section("ИТОГ")
 for name, ok in RESULTS:

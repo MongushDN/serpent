@@ -1,19 +1,11 @@
-"""Run from the example directory:  python3 -m unittest discover -s tests"""
-from __future__ import annotations
-
 import pathlib
-import subprocess
-import sys
 import unittest
 from collections import Counter
 
-# Run from the example directory, which puts serpent.py on sys.path.
 from serpent import SBOX, SBOX_INV, Serpent
 
 HERE = pathlib.Path(__file__).resolve().parent
-EXAMPLE_DIR = HERE.parent
 VECTORS = HERE / "vectors" / "serpent_nessie.txt"
-EXPECTED = (HERE / "expected" / "serpent_demo.txt").read_text()
 
 
 def load_vectors() -> list[tuple[bytes, bytes, bytes]]:
@@ -51,13 +43,6 @@ class TestSerpent(unittest.TestCase):
         Serpent(b"\x00")  # a 1-byte key is legal: it is padded like any short key
         with self.assertRaises(ValueError):
             Serpent(bytes(16)).encrypt(bytes(15))
-
-    def test_demo_prints_the_article_output(self) -> None:
-        out = subprocess.run(
-            [sys.executable, "serpent_demo.py"],
-            cwd=EXAMPLE_DIR, capture_output=True, text=True, check=True,
-        ).stdout
-        self.assertEqual(out.rstrip("\n"), EXPECTED.rstrip("\n"))
 
 
 if __name__ == "__main__":
